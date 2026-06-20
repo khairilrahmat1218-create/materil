@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Besok Kita Pergi Makan - Amel ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            background: linear-gradient(135deg, #0d1b2a, #1b263b); 
+            overflow: hidden; 
+            font-family: 'Poppins', sans-serif; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            color: white; 
+            margin: 0;
+        }
+        canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        .lyrics-container { position: relative; z-index: 2; text-align: center; width: 90%; pointer-events: none; }
+        .line1 { font-size: 2.2rem; color: #ffffff; font-weight: 800; margin-bottom: 10px; min-height: 70px; text-shadow: 0 0 20px rgba(255,255,255,0.3); }
+        .line2 { font-size: 1.6rem; color: #ffafcc; font-weight: 600; min-height: 60px; text-shadow: 0 0 20px rgba(255,175,204,0.4); }
+        .music-btn { position: absolute; bottom: 40px; z-index: 3; padding: 15px 30px; font-size: 1.1rem; font-weight: bold; color: white; background-color: #ffafcc; border: none; border-radius: 50px; cursor: pointer; transition: 0.3s; box-shadow: 0 5px 15px rgba(255,175,204,0.4); }
+        .music-btn:hover { transform: scale(1.1); background-c  olor: #ff85a1; }
+    </style>
+</head>
+<body>
+    <audio id="myAudio" src="music.mp3.mp3"></audio>
+    <canvas id="foodCanvas"></canvas>
+    
+    <div class="lyrics-container">
+        <div class="line1" id="text1">Besok Kita Pergi Makan</div>
+        <div class="line2" id="text2">🍳✨💖</div>
+    </div>
+
+    <button class="music-btn" id="playBtn" onclick="toggleMusic()">Putar Musik 🎵</button>
+
+    <script>
+        const audio = document.getElementById('myAudio');
+        const playBtn = document.getElementById('playBtn');
+        const text1 = document.getElementById('text1'); 
+        const text2 = document.getElementById('text2');
+
+        const lyricsTimeline = [
+            { start: 0, end: 9, l1: "Besok Kita Pergi Makan 🥘", l2: "Spesial ni buat km (sory jelek pemula)" },
+            { start: 9, end: 17, l1: "Ayo, ayo, ayo, besok kita pergi makan", l2: "✨😋✨" },
+            { start: 17, end: 27, l1: "Hadiah tak seberapa dariku", l2: "Kar'na Amelll super membanggakan! 🌟🏆" },
+            { start: 28, end: 35, l1: "Ayo pergi ke tempat langganan,", l2: "Disajikannya menu-menu andalan 🍱" },
+            { start: 35, end: 45, l1: "Buat Amell yang juara satu, idolaku selalu,", l2: "Di mata, hati, telingaku" },
+            { start: 46, end: 54, l1: "Ayo, ayo, ayo, besok kita pergi makan", l2: "🍣🔥" },
+            { start: 55, end: 63, l1: "Hadiah tak seberapa dariku,", l2: "Kar'na kamu super membanggakan 🌈" },
+            { start: 64, end: 70, l1: "Setelah kegiatan panjang Amell", l2: "Yang pasti melelahkan itu 😴" },
+            { start: 71, end: 81, l1: "Letakkan sebentar kalau ada beban,", l2: "Kita senang-senang, makan-makan! 🍦🎉" },
+            { start: 82, end: 90, l1: "Tengkyuuuu love!!!!!,", l2: "Kutahu kau bekerja sangat keras 💪" },
+            { start: 91, end: 100, l1: "Lelahmu kebaikan yang sangat deras", l2: "🌸✨" },
+            { start: 101, end: 109, l1: "Hatimu kau serahkan banyak di sana", l2: "❤️🏠" },
+            { start: 110, end: 118, l1: "Tapi hatimu punya orang rumah juga", l2: "🏡💕" },
+            { start: 119, end: 127, l1: "Sisakan untuk kami,", l2: "Sisa berapa pun juga tak apa 🥺" },
+            { start: 128, end: 140, l1: "Diterima dengan senang hati! 😊", l2: "Besok jan lupaa makan enak ya! 🍕🍗" },
+            { start: 140, end: 150, l1: "I want to say you did your best today 🌟", l2: "have a good sleep lovee.🥗🎈" }
+        ];
+
+        function updateLyrics() {
+            const currentTime = audio.currentTime;
+            const current = lyricsTimeline.find(item => currentTime >= item.start && currentTime < item.end);
+            
+            if (current) {
+                text1.innerText = current.l1;
+                text2.innerText = current.l2;
+            } else if (currentTime >= 150) {
+                audio.pause();
+                audio.currentTime = 0;
+                playBtn.innerText = "Putar Lagi 🎵";
+            }
+            if (!audio.paused) requestAnimationFrame(updateLyrics);
+        }
+
+        function toggleMusic() {
+            if (audio.paused) {
+                audio.play();
+                playBtn.innerText = "Jeda Musik ⏸️";
+                updateLyrics();
+            } else {
+                audio.pause();
+                playBtn.innerText = "Putar Musik 🎵";
+            }
+        }
+
+        const canvas = document.getElementById('foodCanvas');
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+        const foodTypes = ['🍕', '🍔', '🍟', '🍣', '🍦', '🍩', '🍪', '🥞', '🥓', '🍖', '💖', '✨'];
+        const foodParticles = Array.from({length: 50}, () => ({
+            x: Math.random() * width, y: Math.random() * height - height,
+            char: foodTypes[Math.floor(Math.random() * foodTypes.length)],
+            speed: Math.random() * 2 + 2, drift: Math.random() * 0.8 - 0.4, fontSize: 35
+        }));
+
+        function drawScene() {
+            ctx.clearRect(0, 0, width, height);
+            foodParticles.forEach(f => {
+                ctx.font = `${f.fontSize}px Arial`;
+                ctx.fillText(f.char, f.x, f.y);
+                f.y += f.speed; f.x += f.drift;
+                if (f.y > height + 50) { f.y = -50; f.x = Math.random() * width; }
+            });
+            requestAnimationFrame(drawScene);
+        }
+        drawScene();
+    </script>
+</body>
+</html>
